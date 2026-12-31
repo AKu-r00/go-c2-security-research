@@ -63,22 +63,38 @@ This project is broader than a single remote-communication demonstration. Its do
 | Verification | Test and mock components identified in static review | Differentiate unit behavior from successful integration |
 | Security research | Threat model and behavioral classification references | Translate system behavior into defensive investigation questions |
 
-### Recognizable source structure
+### Owner-described architecture and project organization
 
-The archived source review names the following selected package families. This is a **partial historical inventory**, not the contents of this documentation release and not an assertion that every component builds.
+The extended architecture supplied by the project owner organizes the research around a modular Go system. The diagram below represents the **functional areas of the owner-described design**, grouped for public presentation. It is distinct from the confirmed source inventory and does not assert that each proposed part was implemented or validated.
 
 ```text
-c2-framework/
-├── cmd/
-│   └── server/
-├── internal/
-│   ├── server/
-│   ├── protocol/
-│   ├── crypto/
-│   └── logging/
-├── tests/
-└── docs/
+Go C2 Framework — conceptual organization
+├── System interfaces
+│   ├── Operator interface and central service
+│   └── Endpoint-side architecture
+├── Core infrastructure
+│   ├── Communication abstraction
+│   ├── Structured message and protocol definitions
+│   ├── Cryptographic support
+│   ├── Central state and lifecycle management
+│   └── Persistent state and audit records
+├── Security research
+│   ├── Endpoint and identity security topics
+│   ├── Network security and trust boundaries
+│   ├── Behavioral research and defensive analysis
+│   └── Evidence and incident investigation
+├── Engineering environment
+│   ├── Configuration
+│   ├── Build and development organization
+│   ├── Tests and mock environment
+│   └── Reusable utilities
+└── Documentation
+    ├── Architecture
+    ├── Threat model
+    └── MITRE ATT&CK analysis
 ```
+
+The archived static review separately identifies the package families `cmd/server/`, `internal/server/`, `internal/protocol/`, `internal/crypto/`, `internal/logging/`, `configs/`, `build/`, `tests/` and `docs/`. The wider owner-described design includes additional research areas; their individual completion status is unverified. No source files are supplied in this documentation release.
 
 ### Defensive security research areas
 
