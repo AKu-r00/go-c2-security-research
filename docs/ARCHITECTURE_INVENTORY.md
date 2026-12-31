@@ -125,7 +125,7 @@ c2-framework/
     ├── ARCHITECTURE.md
     ├── THREAT_MODEL.md
     └── MITRE_MAPPING.md
-
+```
 The original tree also describes additional security-sensitive components and build/configuration variants. Their operational file mapping, parameters, mechanisms and instructions are intentionally not reproduced here. The `other research areas` entry is a descriptive placeholder, not a literal directory asserted to exist.
 
 ## Engineering layer responsibilities
