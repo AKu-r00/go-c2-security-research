@@ -9,49 +9,122 @@ The file names below are drawn from the owner-described architecture where appro
 ```text
 c2-framework/
 ├── cmd/
-│   └── server/
-│       └── main.go              # Central service and operator interface
+│   ├── server/
+│   │   └── main.go              ← CLI opérateur (gère les deux canaux)
+│   ├── agent/
+│   │   └── main.go              ← Agent standalone
+│   └── builder/
+│       └── main.go              ← Garble + UPX + ldflags (IP, clé, intervalle)
 │
 ├── internal/
-│   ├── transport/               # Communication abstraction
-│   ├── protocol/
-│   │   ├── protocol.proto       # Structured message definitions
-│   │   ├── protocol.pb.go       # Generated protocol types
-│   │   └── handler.go           # Service interface boundary
+│   ├── transport/               ← TOUT le réseau est ici
+│   │   ├── grpc.go              ← Canal PRINCIPAL : HTTP/2, gRPC natif, streaming rapide
+│   │   ├── rest.go              ← Fallback STEALTH : HTTP/1.1, malleable, trafic web classique
+│   │   ├── dns.go               ← Fallback ULTIME : DoH, DoT, DGA
+│   │   └── p2p/
+│   │       └── smb.go           ← Pivot interne machine-to-machine (pas Internet)
 │   │
-│   ├── crypto/                  # Cryptographic support and trust
-│   │   ├── keyx.go              # Key-establishment concepts
-│   │   └── encrypt.go           # Confidentiality and integrity concepts
+│   ├── protocol/                ← Protobuf / gRPC (PAS de TLS ici)
+│   │   ├── protocol.proto       ← Source de vérité des messages
+│   │   ├── protocol.pb.go       ← Généré par protoc-gen-go + protoc-gen-go-grpc
+│   │   └── handler.go           ← Handlers gRPC service (uniquement logique métier)
 │   │
-│   ├── server/
-│   │   ├── server.go            # Central service boundary
-│   │   └── session.go           # Persistent session state
+│   ├── crypto/                  ← Chiffrement end-to-end
+│   │   ├── keyx.go              ← ECDH Curve25519 (échange initial)
+│   │   ├── encrypt.go           ← AES-256-GCM + HMAC-SHA256 (AEAD)
+│   │   ├── jitter.go            ← Distribution Poisson + working hours awareness
+│   │   └── ratchet.go           ← Double Ratchet Signal Protocol (forward + future secrecy)
 │   │
-│   ├── agent/                   # Endpoint-side design (conceptual)
-│   ├── logging/
-│   │   ├── audit.go             # Integrity-associated audit records
-│   │   └── report.go            # Analysis and reporting
+│   ├── server/                  ← Cœur C2
+│   │   ├── server.go            ← Core gRPC + REST dual-stack
+│   │   ├── session.go           ← SQLite persistence (agents, commandes, résultats)
+│   │   └── router.go            ← Routing des commandes (gRPC + REST unifié)
 │   │
-│   └── other research areas    # Scope described separately below
+│   ├── agent/                   ← Implant
+│   │   ├── agent.go             ← Core + boucle beacon + sleep obfuscation
+│   │   ├── executor.go          ← Cross-platform exec (cmd/sh/powershell)
+│   │   ├── evasion.go           ← AMSI bypass, ETW patch, indirect syscalls, SSN
+│   │   ├── sandbox.go           ← Anti-VM, anti-debug, timing checks, mouse interaction
+│   │   └── persistence.go       ← Registry/WMI (Win), cron/systemd (Linux)
+│   │
+│   ├── listener/                ← Staging
+│   │   ├── listener.go          ← Multi-listener (gRPC/REST/DNS)
+│   │   └── stager.go            ← Payload 2 étapes, clé dérivée du hostname
+│   │
+│   ├── modules/                 ← 14 modules offensifs
+│   │   ├── harvest/
+│   │   │   ├── files.go
+│   │   │   ├── browser.go       ← Vault DPAPI (Chrome/Edge/Firefox)
+│   │   │   ├── creds.go         ← LSASS, SAM
+│   │   │   ├── cloud.go         ← Azure PRT, AWS SSO, tokens Office 365
+│   │   │   ├── system.go        ← Enum users/processes/services
+│   │   │   ├── ad.go            ← LDAP queries, BloodHound-style
+│   │   │   └── wifi.go          ← Profils + clés WPA
+│   │   ├── pivot/
+│   │   │   ├── smb.go           ← Named pipes
+│   │   │   ├── ssh.go           ← Tunnel SSH
+│   │   │   ├── wmi.go           ← WMI exec
+│   │   │   ├── psexec.go        ← PSExec-style
+│   │   │   └── winrm.go         ← WinRM / PowerShell Remoting
+│   │   ├── inject/
+│   │   │   ├── hollow.go         ← Process Hollowing
+│   │   │   ├── apc.go            ← APC Injection
+│   │   │   ├── thread.go         ← Thread Hijacking
+│   │   │   └── earlybird.go      ← Early-Bird APC
+│   │   ├── token/
+│   │   │   ├── steal.go          ← Vol de tokens
+│   │   │   ├── impersonate.go    ← Impersonation utilisateur
+│   │   │   └── uac.go            ← Bypass UAC
+│   │   ├── keylog/
+│   │   │   └── keylog.go
+│   │   ├── screenshot/
+│   │   │   └── screenshot.go
+│   │   ├── filetransfer/
+│   │   │   ├── upload.go         ← Chunked + compress
+│   │   │   └── download.go
+│   │   ├── recon/
+│   │   │   ├── portscan.go       ← SYN stealth / connect
+│   │   │   ├── hostenum.go       ← ARP, ping sweep
+│   │   │   └── banner.go         ← Banner grabbing
+│   │   ├── clipboard/
+│   │   │   └── clipboard.go      ← Regex crypto/2FA
+│   │   └── wifi/
+│   │       └── profiles.go
+│   │
+│   └── logging/                 ← OPSEC & RAPPORT
+│       ├── audit.go              ← Logs opérateur signés HMAC
+│       └── report.go             ← Export PDF/HTML + MITRE ATT&CK heatmap
 │
-├── pkg/
+├── pkg/                         ← Utilitaires uniquement
 │   └── errors/
-│       └── errors.go            # Go error wrapping
+│       └── errors.go             ← Wrapping d'erreurs Go
 │
-├── configs/                     # Reviewed configuration boundary
-├── certs/                       # Public trust material only for publication
-├── build/                       # Engineering and build organization
-├── tests/
-│   ├── agent_test.go            # Endpoint-side test scope
-│   ├── server_test.go           # Central-service test scope
+├── configs/
+│   └── malleable/               ← Profiles de camouflage
+│       ├── google.profile
+│       ├── aws.profile
+│       └── azure.profile
+│
+├── certs/                       ← PKI
+│   ├── ca.crt
+│   ├── ca.key
+│   ├── server.crt
+│   └── server.key
+│
+├── build/                       ← Chaîne de compilation
+│   ├── Makefile
+│   └── cross-compile.sh          ← Windows/Linux/Mac + Garble
+│
+├── tests/                       ← Qualité
+│   ├── agent_test.go
+│   ├── server_test.go
 │   └── mock_c2/
-│       └── mock.go              # Mocked interaction for isolated tests
+│       └── mock.go
 │
-└── docs/
-    ├── ARCHITECTURE.md          # Architecture documentation
-    ├── THREAT_MODEL.md          # Defensive threat model
-    └── MITRE_MAPPING.md         # Behavioral classification
-```
+└── docs/                        ← Documentation académique
+    ├── ARCHITECTURE.md
+    ├── THREAT_MODEL.md
+    └── MITRE_MAPPING.md
 
 The original tree also describes additional security-sensitive components and build/configuration variants. Their operational file mapping, parameters, mechanisms and instructions are intentionally not reproduced here. The `other research areas` entry is a descriptive placeholder, not a literal directory asserted to exist.
 
