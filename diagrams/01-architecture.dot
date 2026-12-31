@@ -1,0 +1,16 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.45", ranksep="0.55", labelloc=t, label="Go C2 research | Conceptual system roles", fontsize=23, fontname="DejaVu Sans", fontcolor="#102B46", dpi=150];
+ node [shape=box, style="rounded,filled", fillcolor="#E8F1F7", color="#7897AD", fontname="DejaVu Sans", fontsize=13, fontcolor="#102B46", margin="0.18,0.12"];
+ edge [color="#69879B", fontcolor="#465A6B", fontname="DejaVu Sans", fontsize=11, arrowsize=0.7];
+ 
+ subgraph cluster_observed {label="Previously documented distributed system roles"; style="rounded"; color="#A8BAC9"; fontname="DejaVu Sans"; fontsize=13;
+ o [label="Operator interface\nManagement boundary"];
+ s [label="Central Go service\nCoordination state"];
+ d [label="SQLite and audit\nState boundary"];
+ e [label="Endpoint component\nHost boundary"];
+ o->s [dir=none,label="Logical association"]; s->d [dir=none,label="Persistent state"]; s->e [dir=none,label="Client/server boundary"]; 
+ }
+ analyst [label="Defensive analyst\nIndependent observation and review", fillcolor="#DAEEE8",color="#4E9A8B"];
+ {o s d e}->analyst [style=dashed, arrowhead=none];
+ 
+}

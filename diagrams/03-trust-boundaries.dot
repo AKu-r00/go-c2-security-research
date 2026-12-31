@@ -1,0 +1,16 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.45", ranksep="0.55", labelloc=t, label="Defensive threat model | Protect trust boundaries", fontsize=23, fontname="DejaVu Sans", fontcolor="#102B46", dpi=150];
+ node [shape=box, style="rounded,filled", fillcolor="#E8F1F7", color="#7897AD", fontname="DejaVu Sans", fontsize=13, fontcolor="#102B46", margin="0.18,0.12"];
+ edge [color="#69879B", fontcolor="#465A6B", fontname="DejaVu Sans", fontsize=11, arrowsize=0.7];
+ 
+ a [label="Management\nAuthentication • Least privilege"];
+ b [label="Endpoint\nInventory • Endpoint security"];
+ c [label="Network boundary\nApproved communication policy"];
+ d [label="Persistent state\nAccess control • Backups"];
+ e [label="Independent audit\nProtected logging • Retention"];
+ f [label="Defender review\nVerify ownership, access and evidence",fillcolor="#DAEEE8",color="#4E9A8B"];
+ {a b c d e}->f [arrowhead=none, style=dashed];
+ a->c [style=invis]; b->d [style=invis]; c->e [style=invis];
+ {rank=same;a;b} {rank=same;c;d}
+ 
+}

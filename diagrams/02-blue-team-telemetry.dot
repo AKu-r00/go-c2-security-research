@@ -1,0 +1,16 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.45", ranksep="0.55", labelloc=t, label="Blue Team | Corroborate independent evidence", fontsize=23, fontname="DejaVu Sans", fontcolor="#102B46", dpi=150];
+ node [shape=box, style="rounded,filled", fillcolor="#E8F1F7", color="#7897AD", fontname="DejaVu Sans", fontsize=13, fontcolor="#102B46", margin="0.18,0.12"];
+ edge [color="#69879B", fontcolor="#465A6B", fontname="DejaVu Sans", fontsize=11, arrowsize=0.7];
+ 
+ a [label="Endpoint\nProcess and account context"];
+ b [label="Network\nCommunication observations"];
+ c [label="Identity\nApproved access context"];
+ d [label="Protected audit\nChange and event history"];
+ e [label="Correlate evidence\nAsset inventory • Business purpose",fillcolor="#DAEEE8",color="#4E9A8B"];
+ f [label="Analyst conclusion\nLegitimate / Uncertain / Suspicious"];
+ g [label="Authorized incident response\nContainment and recovery if warranted",fillcolor="#FFF0DD",color="#D2A15D"];
+ {a b c d}->e; e->f->g;
+ a->c [style=invis]; b->d [style=invis]; {rank=same;a;b} {rank=same;c;d}
+ 
+}
